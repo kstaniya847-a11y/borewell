@@ -1,6 +1,16 @@
+
 # AquaPlan AI
 
 A smart rainwater harvesting and groundwater recharge planning application.
+
+## Features
+
+- Rainwater harvesting potential calculator
+- Monthly and annual rainfall analysis
+- Smart water storage tank recommendations
+- Soil and groundwater recharge suitability assessment
+- Interactive 3D rainwater harvesting system visualization
+- Personalized rainwater management recommendations
 
 ## Run the frontend
 
