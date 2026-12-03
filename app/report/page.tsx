@@ -1,0 +1,13 @@
+"use client";
+
+import { useState } from "react";
+import AppNav from "../components/AppNav";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { Download } from "lucide-react";
+
+export default function ReportPage(){
+ const [downloaded,setDownloaded]=useState(false);
+ function download(){const result=JSON.parse(localStorage.getItem("aquaplan-result")||"null");const form=JSON.parse(localStorage.getItem("aquaplan-form")||"null");const doc=new jsPDF();doc.setFillColor(16,46,58);doc.rect(0,0,210,38,"F");doc.setTextColor(255,255,255);doc.setFontSize(21);doc.text("AquaPlan AI",14,18);doc.setFontSize(9);doc.text("Rainwater Harvesting & Recharge Report",14,27);doc.setTextColor(16,46,58);doc.setFontSize(11);doc.text(`Property: ${form?.location||"Example property"}`,14,50);const d=result||{annual_potential:9600,recommended_tank_capacity:3360,recharge_status:"Suitable",recharge:{structure:"Recharge pit"},recommendations:["Use a mesh filter and first-flush diverter."]};autoTable(doc,{startY:58,head:[["Assessment","Value"]],body:[["Location",form?.location||"Pune, Maharashtra"],["Roof area",`${form?.area||120} m²`],["Annual rainfall",`${form?.rainfall||100} mm`],["Runoff coefficient",String(form?.coefficient||.8)],["Annual collection",`${d.annual_potential.toLocaleString()} litres`],["Recommended tank",`${d.recommended_tank_capacity.toLocaleString()} litres`],["Recharge structure",d.recharge?.structure||"Recharge pit"]]});let y=(doc as any).lastAutoTable.finalY+12;doc.text("Recommendations",14,y);y+=8;doc.setFontSize(9);d.recommendations.forEach((text:string)=>{doc.text(`• ${text}`,14,y,{maxWidth:180});y+=9});doc.setTextColor(110,120,120);doc.text("Preliminary planning report—not a certified engineering design.",14,278,{maxWidth:180});doc.save("AquaPlan-Report.pdf");setDownloaded(true)}
+ return <div className="min-h-screen bg-[#f4f8f7] text-[#102e3a]"><AppNav/><main className="mx-auto max-w-[800px] px-5 pb-16 pt-28"><section className="rounded-[28px] bg-white p-8 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#edf7f4] text-[#16866f]"><Download/></div><h1 className="mt-5 text-3xl font-bold">Download planning report</h1><p className="mx-auto mt-3 max-w-xl leading-7 text-slate-500">Generate a PDF containing property details, rainwater collection, tank recommendation, recharge assessment and water-saving guidance.</p><button onClick={download} className="mt-7 rounded-xl bg-[#102e3a] px-6 py-4 text-sm font-bold text-white">Generate PDF report</button>{downloaded&&<p className="mt-4 text-sm font-bold text-[#16866f]">Report downloaded successfully.</p>}</section></main></div>
+}

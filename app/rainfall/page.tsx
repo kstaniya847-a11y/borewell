@@ -1,0 +1,15 @@
+"use client";
+
+import { useState } from "react";
+import AppNav from "../components/AppNav";
+import { CloudRain, Search } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+const API=process.env.NEXT_PUBLIC_API_URL||"http://127.0.0.1:8000";
+
+export default function RainfallPage(){
+ const [location,setLocation]=useState("Pune"); const [data,setData]=useState<any>(null); const [loading,setLoading]=useState(false); const [error,setError]=useState("");
+ async function lookup(){setLoading(true);setError("");try{const r=await fetch(`${API}/api/rainfall`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({location})});if(!r.ok)throw new Error("Rainfall data unavailable for this location");setData(await r.json())}catch(e){setError(e instanceof Error?e.message:"Unable to retrieve rainfall")}finally{setLoading(false)}}
+ const chart=data?.monthly_mm?.map((v:number,i:number)=>({month:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i],rainfall:v}))||[];
+ return <div className="min-h-screen bg-[#f4f8f7] text-[#102e3a]"><AppNav/><main className="mx-auto max-w-[1380px] px-5 pb-16 pt-28"><div className="mb-8"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#16866f]">Historical rainfall</p><h1 className="mt-2 text-4xl font-bold">Rainfall Intelligence</h1></div><section className="rounded-[28px] bg-white p-6"><div className="flex flex-col gap-3 sm:flex-row"><input className="h-12 min-w-0 flex-1 rounded-xl border border-slate-200 px-4" value={location} onChange={e=>setLocation(e.target.value)} placeholder="City or PIN code"/><button onClick={lookup} disabled={loading} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#102e3a] px-5 text-sm font-bold text-white"><Search size={16}/>{loading?"Searching…":"Lookup rainfall"}</button></div>{error&&<p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{error}</p>}</section>{data&&<><div className="mt-6 grid gap-5 sm:grid-cols-3"><Metric title="Annual rainfall" value={`${data.annual_mm} mm`}/><Metric title="Data source" value={data.source}/><Metric title="Data year" value={String(data.year)}/></div><section className="mt-6 rounded-[28px] bg-white p-6"><div className="flex items-center gap-2"><CloudRain className="text-[#16866f]"/><b>Monthly rainfall distribution</b></div><p className="mt-1 text-xs text-slate-400">{data.is_demo?"Demo or manual fallback":"Live historical API data"}</p><div className="mt-5 h-80"><ResponsiveContainer width="100%" height="100%"><BarChart data={chart}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="month"/><YAxis/><Tooltip/><Bar dataKey="rainfall" fill="#16866f" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer></div></section></>}</main></div>
+}
+function Metric({title,value}:{title:string;value:string}){return <div className="rounded-[24px] bg-white p-5"><p className="text-xs font-bold text-slate-400">{title}</p><p className="mt-3 text-xl font-bold">{value}</p></div>}
