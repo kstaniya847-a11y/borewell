@@ -3,6 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional
 import sqlite3
+import tempfile
+import os
+from pathlib import Path
 
 from calculations import harvested_water, tank_comparison, recharge_assessment
 from recommendations import generate_recommendations
@@ -11,11 +14,15 @@ from rainfall import get_rainfall
 app = FastAPI(title="AquaPlan AI API", version="2.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
-DB = "aquaplan.db"
+DB = str(Path(tempfile.gettempdir()) / "aquaplan.db") if os.getenv("VERCEL") else "aquaplan.db"
 
 def init_db():
-    with sqlite3.connect(DB) as con:
-        con.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, location TEXT, roof_area REAL, rainfall REAL, coefficient REAL, annual_potential REAL, tank_capacity REAL, recharge_structure TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)")
+    try:
+        with sqlite3.connect(DB) as con:
+            con.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, location TEXT, roof_area REAL, rainfall REAL, coefficient REAL, annual_potential REAL, tank_capacity REAL, recharge_structure TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)")
+    except sqlite3.Error:
+        pass
+
 init_db()
 
 class RainfallInput(BaseModel):
@@ -96,8 +103,11 @@ async def recommend(data: RecommendInput):
     monthly = [round(data.roof_area * rainfall * data.runoff_coefficient, 2) for rainfall in (data.monthly_rainfall or [data.rainfall/12]*12)]
     recharge_potential = round(annual * (0.55 if recharge["suitable"] else 0.25), 2)
 
-    with sqlite3.connect(DB) as con:
-        con.execute("INSERT INTO history (location,roof_area,rainfall,coefficient,annual_potential,tank_capacity,recharge_structure) VALUES (?,?,?,?,?,?,?)",(data.location,data.roof_area,data.rainfall,data.runoff_coefficient,annual,target,recharge["structure"]))
+    try:
+        with sqlite3.connect(DB) as con:
+            con.execute("INSERT INTO history (location,roof_area,rainfall,coefficient,annual_potential,tank_capacity,recharge_structure) VALUES (?,?,?,?,?,?,?)",(data.location,data.roof_area,data.rainfall,data.runoff_coefficient,annual,target,recharge["structure"]))
+    except sqlite3.Error:
+        pass
 
     return {
         "annual_potential":annual,
@@ -134,10 +144,13 @@ def simulate(data: SimulateInput):
 
 @app.get("/api/history")
 def history(limit: int = 10):
-    with sqlite3.connect(DB) as con:
-        con.row_factory = sqlite3.Row
-        rows = con.execute("SELECT * FROM history ORDER BY created_at DESC LIMIT ?",(limit,)).fetchall()
-    return [dict(row) for row in rows]
+    try:
+        with sqlite3.connect(DB) as con:
+            con.row_factory = sqlite3.Row
+            rows = con.execute("SELECT * FROM history ORDER BY created_at DESC LIMIT ?",(limit,)).fetchall()
+        return [dict(row) for row in rows]
+    except sqlite3.Error:
+        return []
 
 @app.get("/health")
 def health_alias():
