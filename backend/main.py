@@ -138,3 +138,26 @@ def history(limit: int = 10):
         con.row_factory = sqlite3.Row
         rows = con.execute("SELECT * FROM history ORDER BY created_at DESC LIMIT ?",(limit,)).fetchall()
     return [dict(row) for row in rows]
+
+@app.get("/health")
+def health_alias():
+    return health()
+
+@app.post("/api/analyze")
+async def analyze_alias(payload: dict):
+    values = {
+        "roof_area": float(payload.get("roof_area", payload.get("roofArea", 120))),
+        "rainfall": float(payload.get("rainfall", 100)),
+        "runoff_coefficient": float(payload.get("runoff_coefficient", payload.get("coefficient", 0.8))),
+        "household_members": int(payload.get("household_members", payload.get("members", 4))),
+        "daily_consumption": float(payload.get("daily_consumption", payload.get("consumption", 135))),
+        "available_tank_space": float(payload.get("available_tank_space", payload.get("tankSpace", 5000))),
+        "soil_type": str(payload.get("soil_type", payload.get("soil", "Loamy"))),
+        "infiltration_mm_hr": payload.get("infiltration_mm_hr", payload.get("infiltration")),
+        "groundwater_depth": float(payload.get("groundwater_depth", payload.get("groundwater", 10))),
+        "waterlogging_history": str(payload.get("waterlogging_history", payload.get("waterlogging", "No"))),
+        "location": str(payload.get("location", "")),
+        "roof_type": str(payload.get("roof_type", payload.get("roofType", "Concrete"))),
+        "monthly_rainfall": payload.get("monthly_rainfall"),
+    }
+    return await recommend(RecommendInput(**values))

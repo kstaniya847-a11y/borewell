@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import AppNav from "../components/AppNav";
 import { MapPin, Search } from "lucide-react";
 
-const API=process.env.NEXT_PUBLIC_API_URL||"http://127.0.0.1:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
 const roofs={Concrete:.8,Tiled:.75,Metal:.9,Gravel:.55};
 type Form={location:string;roof:keyof typeof roofs;area:number;rainfall:number;coefficient:number;members:number;consumption:number;tankSpace:number;soil:string;infiltration:number;groundwater:number;waterlogging:string};
 

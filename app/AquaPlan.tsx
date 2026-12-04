@@ -6,7 +6,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
 const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const defaults = { roofArea:120, rainfall:100, coefficient:0.8, members:4, consumption:135, tankSpace:5000, soil:"Loamy", groundwater:10, waterlogging:"No", roofType:"Concrete", location:"Pune, Maharashtra" };
 

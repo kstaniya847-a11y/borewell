@@ -4,7 +4,7 @@ import { useState } from "react";
 import AppNav from "../components/AppNav";
 import { CloudRain, Search } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-const API=process.env.NEXT_PUBLIC_API_URL||"http://127.0.0.1:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
 
 export default function RainfallPage(){
  const [location,setLocation]=useState("Pune"); const [data,setData]=useState<any>(null); const [loading,setLoading]=useState(false); const [error,setError]=useState("");

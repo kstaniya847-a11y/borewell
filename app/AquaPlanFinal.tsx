@@ -8,7 +8,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 const Rainwater3D=dynamic(()=>import("./Rainwater3DAdvanced"),{ssr:false});
-const API=process.env.NEXT_PUBLIC_API_URL||"http://127.0.0.1:8000";
+const API=process.env.NEXT_PUBLIC_API_URL||(process.env.NODE_ENV=== "development"?"http://127.0.0.1:8000":"");
 const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const coefficients={Concrete:.8,Tiled:.75,Metal:.9,Gravel:.55};
 type Roof=keyof typeof coefficients;
